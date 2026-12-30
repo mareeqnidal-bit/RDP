@@ -1,0 +1,1 @@
+- Everyone gets one of six powers when they turn thirteen.

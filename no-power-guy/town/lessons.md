@@ -1,0 +1,3 @@
+- Keep the scarf below the mouth, or the face can't act.
+- Unlit wing sign behind a head looks like horns. Move the person.
+- Cameras behind the hero can't pass z = -4.2 (the stones). Use a wider lens instead.
