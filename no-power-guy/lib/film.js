@@ -105,7 +105,7 @@ export async function makeFilm(words,timeline){
  ];
  let DUR=35.9;S.forEach((q,i)=>q.e=i<S.length-1?S[i+1].s:DUR);let flash=0;const off=[];
  // the long film: old shots keep their own clock, new shots run on the film's
- let SL=S;if(timeline){DUR=timeline.dur;const N=longShots({P,scene,place,put,atStone,loc,signs,lookAt,laugh,cheer,meteorAt,c3,cam,fl,gl,rg,sp,bolt,lamp,cartG,cakeG,CK,G0,off,sun:{day,rev,doomF,doomB}});
+ let SL=S,N=null;if(timeline){DUR=timeline.dur;N=longShots({P,scene,place,put,atStone,loc,signs,lookAt,laugh,cheer,meteorAt,c3,cam,fl,gl,rg,sp,bolt,lamp,cartG,cakeG,CK,G0,off,sun:{day,rev,doomF,doomB}});
   SL=timeline.shots.map(d=>{if(d.frm){const o=S.find(q=>q.n===d.frm);const m=d.map;return{...o,s:d.s,e:d.e,old:o,clock:(t)=>{let i=0;while(i<m.length-2&&t>=m[i+1][0])i++;return m[i][1]+(t-m[i][0])*(m[i+1][1]-m[i][1])/(m[i+1][0]-m[i][0]);}};}
    const o=N[d.new],q={...d.k,s:d.s,e:d.e};if(!o)throw Error('no shot '+d.new);return{...o,n:d.new,s:d.s,e:d.e,mood:o.mood?()=>o.mood:null,cam:(u)=>o.cam(u,q),act:()=>o.act(T,T-d.s,q,(T-d.s)/(d.e-d.s))};});}
 
@@ -130,7 +130,7 @@ export async function makeFilm(words,timeline){
   ox.save();ox.translate(W/2,shot.cap||1450);ox.scale(lerp(.8,1,pop),lerp(.8,1,pop));let x=-tot/2;up.forEach((w,i)=>{const q=words[g.i[i]];const on=t>=q.s-.03&&(i===up.length-1||t<words[g.i[i+1]].s-.03);ox.save();ox.translate(x+ws[i]/2,0);if(on)ox.scale(1.07,1.07);ox.lineWidth=size*.2;ox.strokeStyle='#1a1026';ox.strokeText(w,-ws[i]/2,size*.05);ox.strokeText(w,-ws[i]/2,0);ox.fillStyle=on?'#ffc12e':'#fff';ox.fillText(w,-ws[i]/2,0);ox.restore();x+=ws[i]+gap();});ox.restore();};
 
  let warn=[];
- function draw(t,o={}){const sc=o.scale||1;t=clamp(t,0,DUR-.001);const shot=SL.find(q=>t>=q.s&&t<q.e)||SL[SL.length-1];T=shot.clock?shot.clock(t):t;const u=shot.old?clamp((T-shot.old.s)/(shot.old.e-shot.old.s)):(t-shot.s)/(shot.e-shot.s);
+ function draw(t,o={}){const sc=o.scale||1;t=clamp(t,0,DUR-.001);const st=o.still&&N[o.still];const shot=st?{...st,n:o.still,s:0,e:1,mood:()=>st.mood?st.mood(o.v||0):['day','day',0],cam:()=>st.cam(o.v||0),act:()=>st.act(t,t,{},o.v||0)}:SL.find(q=>t>=q.s&&t<q.e)||SL[SL.length-1];T=shot.clock?shot.clock(t):t;const u=shot.old?clamp((T-shot.old.s)/(shot.old.e-shot.old.s)):(t-shot.s)/(shot.e-shot.s);
   if(!rt||ss_!==sc){rt?.dispose();rt=new THREE.WebGLRenderTarget(W*sc,H*sc,{type:THREE.HalfFloatType,samples:sc<1.4&&!o.fast?4:0});rt.depthTexture=new THREE.DepthTexture(W*sc,H*sc,THREE.FloatType);ss_=sc;}
   // everything off, then the shot switches on what it needs
   for(const p of all){p.reset();p.root.visible=false;}if(P.hero.badgeM)P.hero.badgeM.emissiveIntensity=0;met.off();met.shards(V(),1,-1);for(const q of[cartG,cakeG,iceS,iceB,vine,...rocks,...fl.map(q=>q.m),...gl.map(q=>q.m),...rg.map(q=>q.m),...sp.map(q=>q.m),bolt.m])q.visible=false;CK.no.position.set(0,.69,-.2);CK.no.rotation.set(0,0,0);CK.no.scale.setScalar(1);CK.ink.forEach(q=>q.visible=true);lamp.intensity=0;flash=0;off.forEach(f=>f());place.signs[3].userData.mesh.visible=false;place.signs[3].opacity=1;scene.userData.wheel.rotation.z=T*1.1;
@@ -140,6 +140,6 @@ export async function makeFilm(words,timeline){
   R.shadowMap.needsUpdate=true;R.setRenderTarget(rt);R.setClearColor(0,1);R.clear();R.render(scene,cam);
   mAO.uniforms.d.value=rt.depthTexture;mAO.uniforms.nf.value.set(cam.near,cam.far);const th=Math.tan(fov*Math.PI/360);mAO.uniforms.ph.value.set(th*W/H,th);run(mAO,ao);
   mBr.uniforms.m.value=rt.texture;run(mBr,b1);mBl.uniforms.m.value=b1.texture;mBl.uniforms.d.value.set(4/W,0);run(mBl,b2);mBl.uniforms.m.value=b2.texture;mBl.uniforms.d.value.set(0,4/H);run(mBl,b1);mBl.uniforms.m.value=b1.texture;mBl.uniforms.d.value.set(16/W,0);run(mBl,b4);mBl.uniforms.m.value=b4.texture;mBl.uniforms.d.value.set(0,16/H);run(mBl,b3);mBl.uniforms.m.value=b3.texture;mBl.uniforms.d.value.set(24/W,0);run(mBl,b4);mBl.uniforms.m.value=b4.texture;mBl.uniforms.d.value.set(0,24/H);run(mBl,b3);
-  mF.uniforms.m.value=rt.texture;mF.uniforms.ex.value=ex;mF.uniforms.fl.value=flash;mF.uniforms.S.value=sc;run(mF,null);ox.drawImage(R.domElement,0,0,W,H);if(o.captions!==false)caption(t,shot);return shot.n;}
+  mF.uniforms.m.value=rt.texture;mF.uniforms.ex.value=ex;mF.uniforms.fl.value=flash;mF.uniforms.S.value=sc;run(mF,null);ox.drawImage(R.domElement,0,0,W,H);if(o.captions!==false&&!st)caption(t,shot);return shot.n;}
  return{draw,canvas:out,DUR,shots:SL,R,scene,P};
 }
