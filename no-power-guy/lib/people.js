@@ -81,7 +81,7 @@ function hair(style,cols,b,seed){const L=[],r=rng(seed);const add=(g,c)=>{L.push
 // ---------- faces: one flat drawing
 const LOOK={ // bl/br: brow height, ba: brow angle (+ = worried), lid: upper lid, low: lower lid, m: mouth
  calm:{bh:0,ba:0,lid:.12,low:0,m:'smile',mw:.17},happy:{bh:.05,ba:.05,lid:.05,low:.22,m:'open',mw:.25},laugh:{bh:.06,ba:.1,lid:.42,low:.42,m:'big',mw:.3},sad:{bh:.055,ba:.6,lid:.2,low:0,m:'frown',mw:.17},
- worried:{bh:.07,ba:.3,lid:.05,low:0,m:'wobble',mw:.17},shock:{bh:.13,ba:.12,lid:-.05,low:-.02,m:'o',mw:.12},scared:{bh:.12,ba:.36,lid:-.05,low:.05,m:'grit',mw:.24},brave:{bh:-.05,ba:-.32,lid:.2,low:.12,m:'flat',mw:.16},effort:{bh:-.06,ba:-.36,lid:.3,low:.25,m:'grit',mw:.24},smirk:{bh:.02,ba:-.08,lid:.24,low:.12,m:'smirk',mw:.2},awe:{bh:.12,ba:.12,lid:-.04,low:0,m:'gasp',mw:.16},chew:{bh:.04,ba:.05,lid:.3,low:.35,m:'chew',mw:.16},blow:{bh:.08,ba:.1,lid:.3,low:.1,m:'pucker',mw:.07}};
+ worried:{bh:.07,ba:.3,lid:.05,low:0,m:'wobble',mw:.17},shock:{bh:.13,ba:.12,lid:-.05,low:-.02,m:'o',mw:.12},scared:{bh:.12,ba:.36,lid:-.05,low:.05,m:'grit',mw:.24},brave:{bh:-.05,ba:-.32,lid:.2,low:.12,m:'flat',mw:.16},effort:{bh:-.06,ba:-.36,lid:.3,low:.25,m:'grit',mw:.24},smirk:{bh:.02,ba:-.08,lid:.24,low:.12,m:'smirk',mw:.2},awe:{bh:.12,ba:.12,lid:-.04,low:0,m:'gasp',mw:.16},chew:{bh:.04,ba:.05,lid:.3,low:.35,m:'chew',mw:.16},cry:{bh:.07,ba:.6,lid:.5,low:.35,m:'wail',mw:.2},flatlook:{bh:-.01,ba:0,lid:.36,low:.1,m:'flat',mw:.15},blow:{bh:.08,ba:.1,lid:.3,low:.1,m:'pucker',mw:.07}};
 function drawFace(x,N,d,l,gx,gy,blink,glow,cry){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,N,N);x.translate(N/2,N/2);x.scale(N/1.36,-N/1.0);
  const {iris,brow,skin}=d;const line='#241720';
  // cheeks
@@ -102,6 +102,7 @@ function drawFace(x,N,d,l,gx,gy,blink,glow,cry){x.setTransform(1,0,0,1,0,0);x.cl
  const open=(H,W)=>{x.save();x.beginPath();x.moveTo(-W,my+.05);x.quadraticCurveTo(0,my+.075,W,my+.05);x.quadraticCurveTo(W*.9,my-H,0,my-H);x.quadraticCurveTo(-W*.9,my-H,-W,my+.05);x.closePath();x.fillStyle='#5a1822';x.fill();x.clip();x.fillStyle='#fff';x.fillRect(-W,my+.012,2*W,.06);x.fillStyle='#e8606a';x.beginPath();x.ellipse(0,my-H,W*.6,H*.45,0,0,7);x.fill();x.restore();x.stroke();};
  if(l.m==='smile')arc(.05);else if(l.m==='frown')arc(-.055);else if(l.m==='flat'){x.beginPath();x.moveTo(-w,my);x.lineTo(w,my+.012);x.stroke();}else if(l.m==='smirk'){x.beginPath();x.moveTo(-w*.8,my-.015);x.quadraticCurveTo(w*.5,my-.05,w,my+.06);x.stroke();}
  else if(l.m==='wobble'){x.beginPath();x.moveTo(-w,my-.02);x.quadraticCurveTo(-w*.5,my+.05,0,my);x.quadraticCurveTo(w*.5,my-.05,w,my-.01);x.stroke();}
+ else if(l.m==='wail'){x.fillStyle='#5a1822';x.beginPath();x.moveTo(-w,my-.1);x.quadraticCurveTo(-w*.8,my+.07,0,my+.07);x.quadraticCurveTo(w*.8,my+.07,w,my-.1);x.quadraticCurveTo(0,my-.045,-w,my-.1);x.closePath();x.fill();x.stroke();}
  else if(l.m==='open')open(.1,w);else if(l.m==='big')open(.15,w);
  else if(l.m==='o'||l.m==='gasp'||l.m==='pucker'){x.fillStyle='#4a1420';x.beginPath();x.ellipse(0,my-.01,w*.75,l.m==='pucker'?.045:.1,0,0,7);x.fill();x.stroke();}
  else if(l.m==='grit'){x.fillStyle='#fff';x.beginPath();x.roundRect(-w,my-.055,2*w,.11,.04);x.fill();x.stroke();x.lineWidth=.014;x.beginPath();x.moveTo(-w,my);x.lineTo(w,my);for(let i=-2;i<3;i++){x.moveTo(i*w*.36,my-.05);x.lineTo(i*w*.36,my+.05);}x.stroke();}

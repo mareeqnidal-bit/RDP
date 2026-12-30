@@ -1,11 +1,12 @@
 import {THREE,clamp,lerp,ss,back,hash,setAniso,mk,wob} from './core.js';
 import {buildPlace,cart,cake,stonePos,SIGN,ORDER} from './place.js';
 import {Person,DEF} from './people.js';
+import {longShots} from './long.js';
 import * as FX from './fx.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 export const W=1080,H=1920;
 
-export async function makeFilm(words){
+export async function makeFilm(words,timeline){
  await Promise.all([new FontFace('Lilita','url(vendor/lilita-one-latin-400-normal.woff2)').load(),new FontFace('Pacifico','url(vendor/pacifico-latin-400-normal.woff2)').load()]).then(f=>f.forEach(x=>document.fonts.add(x)));
  const R=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:true});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.LinearSRGBColorSpace;R.setSize(W,H,false);setAniso(Math.min(8,R.capabilities.getMaxAnisotropy()));
  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,W/H,.05,3000);scene.fog=new THREE.FogExp2('#fff',.003);
@@ -15,6 +16,7 @@ export async function makeFilm(words){
  const MOOD={
   day:{sun:'#ffefd2',si:5.4,sk:'#8fb6e6',gr:'#d9c0ae',hi:1.75,top:'#3f7fc4',hor:'#e6dfd8',cl:'#fffaf2',sc:'#ffe2a8',fog:'#dfdcdc',fd:.0028,env:.42,ex:.92,hk:0},
   doom:{sun:'#ffcf9e',si:4.3,sk:'#6d6fc0',gr:'#7a4a4a',hi:1.45,top:'#2a2350',hor:'#d9795a',cl:'#8a4a5c',sc:'#ff8a4a',fog:'#b8705f',fd:.0045,env:.30,ex:.98,hk:1},
+  dusk:{sun:'#ffc088',si:4.6,sk:'#7f8fd0',gr:'#c09a90',hi:1.35,top:'#3a5a9c',hor:'#f2b48c',cl:'#ffd0b0',sc:'#ffb070',fog:'#e0b09c',fd:.0035,env:.35,ex:.94,hk:0},
   gold:{sun:'#ffeec6',si:5.6,sk:'#86b0ea',gr:'#e8c89a',hi:1.8,top:'#3a86d0',hor:'#fbe6c2',cl:'#fff6dc',sc:'#ffd890',fog:'#f0e2cc',fd:.0028,env:.45,ex:.95,hk:0}};
  for(const k in MOOD)for(const q of['sun','sk','gr','top','hor','cl','sc','fog'])MOOD[k][q]=C(MOOD[k][q]);
  const sun=new THREE.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.012;scene.add(sun,sun.target);const hemi=new THREE.HemisphereLight('#fff','#fff',1);scene.add(hemi);
@@ -90,7 +92,7 @@ export async function makeFilm(words){
    for(const [n,x,z,i] of[['strong',-1.15,-.3,1],['baker',1.4,.3,2],['kidB',-1.7,.8,3]]){const p=put(n,x,z,lerp(Math.atan2(-x,-1.1-z),0,.0));p.crouch(.4*(1-ss(25.6,26.4,T)));lookAt(p,V(0,1.4,-1.1));p.face('awe',0,.4,T);}}},
  {s:27.28,n:'gold rain',pull:1.4,mood:()=>['gold','gold',0],cam:(u)=>[c3([-.62,.62,.95],[-.5,.7,.62],u),V(.04,1.17,-1.5),41],f:[0,-1.7,3],act:()=>{signs(i=>i===3?0:.55);const d=ss(27.55,28.1,T);const h=put('hero',0,-1.25,-.05);h.arm(1,2.62-1.5*d,.05,.5*d);h.look(-.1+.25*d,-.35+.45*d);h.wind(T,.35);h.badgeM.emissiveIntensity=1.5;h.face(T<27.75?'awe':'awe',.35*d,.6-1.0*d,T,{glow:T<27.6?1:0,noblink:1});h.root.updateMatrixWorld(true);gl[0].set(h.torso.localToWorld(V(-.52*h.b,1.38*h.b,.62*h.b)),.35,'#ffb22a',.55,.5,T);
    for(const [n,x,z,ry,i] of[['fire',-.95,-2.05,.5,1],['ice',.92,-2.2,-.45,2],['strong',-.45,-2.75,.2,3],['bolt',.48,-3.0,-.15,4],['mum',1.5,-3.1,-.4,5],['gran',-1.4,-3.05,.4,6],['baker',-.05,-3.7,0,7],['plant',1.72,-2.3,-.6,8]]){const p=put(n,x,z,ry);lookAt(p,i%2?V(0,1.15,-1.25):V(0,5,1),.9);if(i%2===0)p.arm(1,1.6,-.02,.6);p.face('awe',0,i%2?0:.7,T);}sp[0].set(0,T,V(0,2,-2),V(6,5,7),.026,1,'#fff2b8','#ffbe3a');}},
- {s:28.3,n:'never six',mood:()=>['gold','gold',0],cam:(u)=>[c3([4.6,2.15,1.5],[4.0,2.0,.7],u),c3([-.7,1.45,-4.6],[-.45,1.5,-4.6],u),47],f:[0,-3.8,4.6],act:()=>{signs(i=>i===3?0:2.4);const h=put('hero',.25,-2.7,Math.PI-.1);h.look(.0,-.35);h.wind(T,.12);h.face('awe',0,.4,T);sp[0].set(0,T,V(0,2,-3),V(9,5,6),.022,.8,'#fff2b8','#ffbe3a');for(const [n,x,z] of[['ice',-2.1,-2.3],['bolt',-1.35,-1.9]]){const p=put(n,x,z,2.6);p.look(0,-.3);p.face('awe',0,.4,T);}}},
+ {s:28.3,n:'never six',mood:()=>['gold','gold',0],cam:(u)=>[c3([4.6,2.15,1.5],[4.0,2.0,.7],u),c3([-.7,1.45,-4.6],[-.45,1.5,-4.6],u),47],f:[0,-3.8,4.6],act:()=>{signs(i=>i===3&&!timeline?0:2.4);if(timeline)place.signs[3].userData.mesh.visible=true;const h=put('hero',.25,-2.7,Math.PI-.1);h.look(.0,-.35);h.wind(T,.12);h.face('awe',0,.4,T);sp[0].set(0,T,V(0,2,-3),V(9,5,6),.022,.8,'#fff2b8','#ffbe3a');for(const [n,x,z] of[['ice',-2.1,-2.3],['bolt',-1.35,-1.9]]){const p=put(n,x,z,2.6);p.look(0,-.3);p.face('awe',0,.4,T);}}},
  {s:29.68,n:'seven',mood:()=>['gold','gold',0],sun:V(.62,.62,-.42).normalize(),cam:(u)=>[c3([.72,.82,-.35],[.55,.9,-.85],u),V(.02,1.62,-4.5),50],f:[0,-3.6,2.6],act:()=>{const k=ss(30.0,30.32,T),f=k*(1+1.2*Math.exp(-Math.max(0,T-30.2)*4));signs(i=>i===3?3.4*f:1.2);place.signs[3].userData.mesh.visible=k>0;place.signs[3].opacity=k;const h=put('hero',.0,-2.75,Math.PI);h.look(0,-.38);h.torso.rotation.x=-.08*k;h.arm(0,.05+.3*k,.2*k+.06,.3);h.arm(1,.05+.3*k,.2*k+.06,.3);h.wind(T,.15+.55*k*(1-ss(30.5,31.1,T)));const p=V(0,1.93,-4.45);gl[0].set(p,1.5,'#ffbe3a',.36*f,.9,T);rg[0].set(p,V(0,0,1),.4+(T-30.1)*3.2,T>30.1?Math.max(0,1-(T-30.1)*1.5):0,'#ffc23a',.06);sp[1].set(1,T-30.1,p,V(1.6,1.3,1.4),.022,1,'#fff4c0','#ffb020');lamp.color.set('#ffc050');lamp.position.set(0,1.9,-4.0);lamp.intensity=2.4*k;sp[0].set(0,T,V(0,2,-3),V(6,5,6),.022,.8,'#fff2b8','#ffbe3a');}},
  {s:31.12,n:'strongest',pull:1.15,mood:()=>['gold','gold',0],cam:(u)=>[c3([-.35,.36,1.75],[-.12,.40,1.45],u),c3([0,1.42,-1.7],[0,1.6,-1.7],u),43],f:[0,-1.9,3.2],act:()=>{signs(i=>i===3?2.6:1.2);place.signs[3].userData.mesh.visible=true;const k=ss(31.15,31.95,T);const h=put('hero',0,-1.8,0,.72*k+.03*Math.sin(T*3)*k);h.arm(0,.25,.95*k+.1,.35);h.arm(1,.25,.95*k+.1,.35);h.leg(0,-.12*k,.35*k,.05);h.leg(1,.22*k,.5*k,.05);h.look(0,.12);h.wind(T,.7);h.badgeM.emissiveIntensity=1.5;h.face(T<31.9?'awe':'happy',0,-.2,T,{glow:T<32.2?1:0,noblink:T<32.2});h.root.updateMatrixWorld(true);const b=h.torso.localToWorld(V(0,1.2*h.b,-.9*h.b));gl[0].set(b,1.75,'#ffb830',.42*k,1.2,T);for(let i=0;i<2;i++){const q=(T*.6+i/2)%1;rg[i].set(V(0,.06,-1.8),V(0,1,0),.3+q*1.5,(1-q)*.8*k,'#ffc23a',.05);}sp[1].set(2,T*1.2,V(0,.08,-1.8),V(.95,2.3,.95),.016,k,'#fff4c0','#ffb020');
    for(let i=0;i<16;i++){const r=rocks[i];r.visible=true;const a=hash(i)*6.283+T*(.9+.3*hash(i+1)),d=.85+hash(i+20)*.35;r.position.set(Math.cos(a)*d,G0+k*(.4+hash(i+4)*1.9),-1.8+Math.sin(a)*d);r.scale.setScalar(.3+hash(i+8)*.5);r.rotation.set(T*2+i,T+i,0);}
@@ -101,7 +103,11 @@ export async function makeFilm(words){
    const k=.62;CK.no.scale.setScalar(k);const pos=c3([0,.90,-1.40],[-.085,1.0,-1.43],up);CK.no.position.copy(pos).sub(cakeG.position);CK.no.rotation.set(lerp(.72,.55,up),0,0);CK.no.updateWorldMatrix(true,true);for(const i of[0,1])if(i&&T>34.85)h.arm(1,.35,.12,.5);else h.reach(i,CK.no.localToWorld(V(i?.36:(bit?-.3:-.36),-.10,.02)),[1,-.7,-.1]);sp[3].set(1,T-34.58,V(.05,.97,-1.40),V(.20,.14,.16),.013,.9,'#fff8ec','#e8c890',0);
    for(const [n,x,z,ry,i] of[['fire',-.92,-2.05,.35,0],['ice',.92,-2.1,-.35,1],['strong',-.55,-2.8,.15,2],['bolt',.58,-2.85,-.15,3]]){const p=put(n,x,z,ry);laugh(p,i*1.4);const c=T*9+i;p.arm(0,1.05,-.02,1.25+Math.sin(c)*.2,.35);p.arm(1,1.05,-.02,1.25+Math.sin(c)*.2,.35);p.face('happy',0,-.2,T);}sp[0].set(0,T,V(0,2,-1.6),V(4,4,4),.013,.8,'#fff2b8','#ffbe3a');}}
  ];
- const DUR=35.9;S.forEach((q,i)=>q.e=i<S.length-1?S[i+1].s:DUR);let flash=0;
+ let DUR=35.9;S.forEach((q,i)=>q.e=i<S.length-1?S[i+1].s:DUR);let flash=0;const off=[];
+ // the long film: old shots keep their own clock, new shots run on the film's
+ let SL=S;if(timeline){DUR=timeline.dur;const N=longShots({P,scene,place,put,atStone,loc,signs,lookAt,laugh,cheer,meteorAt,c3,cam,fl,gl,rg,sp,bolt,lamp,cartG,cakeG,CK,G0,off,sun:{day,rev,doomF,doomB}});
+  SL=timeline.shots.map(d=>{if(d.frm){const o=S.find(q=>q.n===d.frm);const m=d.map;return{...o,s:d.s,e:d.e,old:o,clock:(t)=>{let i=0;while(i<m.length-2&&t>=m[i+1][0])i++;return m[i][1]+(t-m[i][0])*(m[i+1][1]-m[i][1])/(m[i+1][0]-m[i][0]);}};}
+   const o=N[d.new],q={...d.k,s:d.s,e:d.e};if(!o)throw Error('no shot '+d.new);return{...o,n:d.new,s:d.s,e:d.e,mood:o.mood?()=>o.mood:null,cam:(u)=>o.cam(u,q),act:()=>o.act(T,T-d.s,q,(T-d.s)/(d.e-d.s))};});}
 
  // ---- finish: shrink, contact shade, glow, tone, colour, corners
  let rt=null,ss_=0;const half=(w,h)=>new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,depthBuffer:false});const ao=half(W/2,H/2),b1=half(W/4,H/4),b2=half(W/4,H/4),b3=half(W/16,H/16),b4=half(W/16,H/16);
@@ -124,16 +130,16 @@ export async function makeFilm(words){
   ox.save();ox.translate(W/2,shot.cap||1450);ox.scale(lerp(.8,1,pop),lerp(.8,1,pop));let x=-tot/2;up.forEach((w,i)=>{const q=words[g.i[i]];const on=t>=q.s-.03&&(i===up.length-1||t<words[g.i[i+1]].s-.03);ox.save();ox.translate(x+ws[i]/2,0);if(on)ox.scale(1.07,1.07);ox.lineWidth=size*.2;ox.strokeStyle='#1a1026';ox.strokeText(w,-ws[i]/2,size*.05);ox.strokeText(w,-ws[i]/2,0);ox.fillStyle=on?'#ffc12e':'#fff';ox.fillText(w,-ws[i]/2,0);ox.restore();x+=ws[i]+gap();});ox.restore();};
 
  let warn=[];
- function draw(t,o={}){const sc=o.scale||1;t=clamp(t,0,DUR-.001);T=t;const shot=S.find(q=>t>=q.s&&t<q.e)||S[S.length-1];const u=(t-shot.s)/(shot.e-shot.s);
+ function draw(t,o={}){const sc=o.scale||1;t=clamp(t,0,DUR-.001);const shot=SL.find(q=>t>=q.s&&t<q.e)||SL[SL.length-1];T=shot.clock?shot.clock(t):t;const u=shot.old?clamp((T-shot.old.s)/(shot.old.e-shot.old.s)):(t-shot.s)/(shot.e-shot.s);
   if(!rt||ss_!==sc){rt?.dispose();rt=new THREE.WebGLRenderTarget(W*sc,H*sc,{type:THREE.HalfFloatType,samples:sc<1.4&&!o.fast?4:0});rt.depthTexture=new THREE.DepthTexture(W*sc,H*sc,THREE.FloatType);ss_=sc;}
   // everything off, then the shot switches on what it needs
-  for(const p of all){p.reset();p.root.visible=false;}if(P.hero.badgeM)P.hero.badgeM.emissiveIntensity=0;met.off();met.shards(V(),1,-1);for(const q of[cartG,cakeG,iceS,iceB,vine,...rocks,...fl.map(q=>q.m),...gl.map(q=>q.m),...rg.map(q=>q.m),...sp.map(q=>q.m),bolt.m])q.visible=false;CK.no.position.set(0,.69,-.2);CK.no.rotation.set(0,0,0);CK.no.scale.setScalar(1);CK.ink.forEach(q=>q.visible=true);lamp.intensity=0;flash=0;place.signs[3].userData.mesh.visible=false;place.signs[3].opacity=1;scene.userData.wheel.rotation.z=t*1.1;
-  const [cp,cl,fov]=shot.cam(u);if(shot.pull)cp.sub(cl).multiplyScalar(shot.pull).add(cl);cam.position.copy(cp);cam.position.x+=wob(t*.7,1)*.012;cam.position.y+=wob(t*.6,4)*.010;cam.fov=fov;cam.up.set(0,1,0);cam.lookAt(cl);cam.updateProjectionMatrix();cam.updateMatrixWorld();
-  const [ma,mb,mk_]=shot.mood?shot.mood():['day','day',0];const dir=(shot.sun||day);const ex=setMood(ma,mb,mk_,dir);const [fx,fz,fr]=shot.f;sun.target.position.set(fx,.8,fz);sun.position.set(fx,.8,fz).addScaledVector(dir,40);const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-fr*1.35;sc2.right=sc2.top=fr*1.35;sc2.near=5;sc2.far=75;sc2.updateProjectionMatrix();SK.t.value=t;
+  for(const p of all){p.reset();p.root.visible=false;}if(P.hero.badgeM)P.hero.badgeM.emissiveIntensity=0;met.off();met.shards(V(),1,-1);for(const q of[cartG,cakeG,iceS,iceB,vine,...rocks,...fl.map(q=>q.m),...gl.map(q=>q.m),...rg.map(q=>q.m),...sp.map(q=>q.m),bolt.m])q.visible=false;CK.no.position.set(0,.69,-.2);CK.no.rotation.set(0,0,0);CK.no.scale.setScalar(1);CK.ink.forEach(q=>q.visible=true);lamp.intensity=0;flash=0;off.forEach(f=>f());place.signs[3].userData.mesh.visible=false;place.signs[3].opacity=1;scene.userData.wheel.rotation.z=T*1.1;
+  const [cp,cl,fov]=shot.cam(u);if(shot.pull)cp.sub(cl).multiplyScalar(shot.pull).add(cl);cam.position.copy(cp);cam.position.x+=wob(T*.7,1)*.012;cam.position.y+=wob(T*.6,4)*.010;cam.fov=fov;cam.up.set(0,1,0);cam.lookAt(cl);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  const [ma,mb,mk_]=shot.mood?shot.mood():['day','day',0];const dir=(shot.sun||day);const ex=setMood(ma,mb,mk_,dir);const [fx,fz,fr]=shot.f;sun.target.position.set(fx,.8,fz);sun.position.set(fx,.8,fz).addScaledVector(dir,40);const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-fr*1.35;sc2.right=sc2.top=fr*1.35;sc2.near=5;sc2.far=75;sc2.updateProjectionMatrix();SK.t.value=T;
   sp.forEach(q=>q.u.px.value=H*sc);shot.act();
   R.shadowMap.needsUpdate=true;R.setRenderTarget(rt);R.setClearColor(0,1);R.clear();R.render(scene,cam);
   mAO.uniforms.d.value=rt.depthTexture;mAO.uniforms.nf.value.set(cam.near,cam.far);const th=Math.tan(fov*Math.PI/360);mAO.uniforms.ph.value.set(th*W/H,th);run(mAO,ao);
   mBr.uniforms.m.value=rt.texture;run(mBr,b1);mBl.uniforms.m.value=b1.texture;mBl.uniforms.d.value.set(4/W,0);run(mBl,b2);mBl.uniforms.m.value=b2.texture;mBl.uniforms.d.value.set(0,4/H);run(mBl,b1);mBl.uniforms.m.value=b1.texture;mBl.uniforms.d.value.set(16/W,0);run(mBl,b4);mBl.uniforms.m.value=b4.texture;mBl.uniforms.d.value.set(0,16/H);run(mBl,b3);mBl.uniforms.m.value=b3.texture;mBl.uniforms.d.value.set(24/W,0);run(mBl,b4);mBl.uniforms.m.value=b4.texture;mBl.uniforms.d.value.set(0,24/H);run(mBl,b3);
   mF.uniforms.m.value=rt.texture;mF.uniforms.ex.value=ex;mF.uniforms.fl.value=flash;mF.uniforms.S.value=sc;run(mF,null);ox.drawImage(R.domElement,0,0,W,H);if(o.captions!==false)caption(t,shot);return shot.n;}
- return{draw,canvas:out,DUR,shots:S,R,scene,P};
+ return{draw,canvas:out,DUR,shots:SL,R,scene,P};
 }

@@ -3,8 +3,8 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head><body><button hidden aria-label="Play">▶</button>
 <script type="module">
 import {makeFilm} from './lib/film.js';
-const q=new URLSearchParams(location.search);const w=await(await fetch('audio/words.json')).json();
-const film=await makeFilm(w.words);window.film=film;document.body.append(film.canvas);
-if(!q.has('shoot')){film.draw(1.0);const b=document.querySelector('button');b.hidden=false;const a=new Audio('audio/mix.wav');b.onclick=()=>{b.hidden=true;a.currentTime=0;a.play();const f=()=>{film.draw(a.currentTime,{scale:1,fast:1});if(a.ended){b.hidden=false;return;}requestAnimationFrame(f);};f();};}
+const q=new URLSearchParams(location.search);const L=!q.has('short');const w=await(await fetch(L?'audio/words-long.json':'audio/words.json')).json();const tl=L?await(await fetch('audio/timeline-long.json')).json():null;
+const film=await makeFilm(w.words,tl);window.film=film;document.body.append(film.canvas);
+if(!q.has('shoot')){film.draw(1.0);const b=document.querySelector('button');b.hidden=false;const a=new Audio(L?'audio/mix-long.wav':'audio/mix.wav');b.onclick=()=>{b.hidden=true;a.currentTime=0;a.play();const f=()=>{film.draw(a.currentTime,{scale:1,fast:1});if(a.ended){b.hidden=false;return;}requestAnimationFrame(f);};f();};}
 window.ready=true;
 </script></body></html>
