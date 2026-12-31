@@ -1,10 +1,12 @@
 # makes every sound from noise and tones, places each on the second it is seen, and mixes it under the voice
 import numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,resample_poly
-SR=48000;D=90.0;N=int(D*SR);L=np.zeros((N+SR*5,2));rs=np.random.RandomState(4)
+SR=48000;D=92.4;N=int(D*SR);L=np.zeros((N+SR*5,2));rs=np.random.RandomState(4)
 v,sr=sf.read('audio/voice.wav');v=v if v.ndim==1 else v.mean(1);g=np.gcd(SR,sr);v=resample_poly(v,SR//g,sr//g)
 def T(d):return np.arange(int(d*SR))/SR
 def nz(d):return rs.randn(int(d*SR))
+r2=np.random.RandomState(9)
+def bed():return np.concatenate([nz(90.0),r2.randn(N-int(90*SR))])# noise as long as the film
 def bp(x,a,b):return sosfilt(butter(2,[a,b],'band',fs=SR,output='sos'),x)
 def lp(x,a):return sosfilt(butter(2,a,'low',fs=SR,output='sos'),x)
 def hp(x,a):return sosfilt(butter(2,a,'high',fs=SR,output='sos'),x)
@@ -36,10 +38,10 @@ def growl(d,f,wob=5):# the giant's own voice: very low buzz through a big mouth
     x=T(d);ph=np.cumsum(f*(1+.12*np.sin(2*np.pi*wob*x)))/SR;w=(ph%1)*2-1;return (bp(w,70,420)+bp(w,500,900)*.35+bp(nz(d),80,500)*.25)*hold(x,.06,.2)
 def heart(t,g):put(t,boom(.22,75,45),g);put(t+.17,boom(.2,65,40),g*.65)
 # ---- the place: small waves under the boards, gulls by day, rain, the deep hum of the night
-t=T(D);w=bp(nz(D),200,900);w/=np.abs(w).max();lap=np.clip(np.sin(t*1.15)+.5*np.sin(t*1.9+1),0,2)**1.5
+t=T(D);w=bp(bed(),200,900);w/=np.abs(w).max();lap=np.clip(np.sin(t*1.15)+.5*np.sin(t*1.9+1),0,2)**1.5
 lv=np.interp(t,[0,34.2,35,37,38.4,39.2,40.6,41,46,60,65.1,65.3,66.65,66.8,69,71,79,80,90],[1,1,.6,.6,.9,.12,.15,1.5,1.3,1.1,.8,.12,.10,1.2,.7,.5,.5,1,1]);w*=.055*(.45+.4*lap)*lv
-r=lp(nz(D),110);r/=np.abs(r).max();m=np.interp(t,[0,40.2,41.2,43,48,60,65.1,65.3,66.6,66.7,69,71,72],[0,0,1,.55,.6,.55,.6,.06,.12,1,.4,.12,0])
-rn=hp(nz(D),1200);rn/=np.abs(rn).max();rn*=.13*np.interp(t,[0,34.2,34.45,36.9,37.25,41.2,42,45,47,48,62.3,62.5,63.4,63.6],[0,0,1,1,0,0,.35,.35,.25,0,0,.3,.3,0],right=0)
+r=lp(bed(),110);r/=np.abs(r).max();m=np.interp(t,[0,40.2,41.2,43,48,60,65.1,65.3,66.6,66.7,69,71,72],[0,0,1,.55,.6,.55,.6,.06,.12,1,.4,.12,0])
+rn=hp(bed(),1200);rn/=np.abs(rn).max();rn*=.13*np.interp(t,[0,34.2,34.45,36.9,37.25,41.2,42,45,47,48,62.3,62.5,63.4,63.6],[0,0,1,1,0,0,.35,.35,.25,0,0,.3,.3,0],right=0)
 L[:N,0]+=w+r*.26*m+rn;L[:N,1]+=np.roll(w,5000)+r*.26*m+np.roll(rn,7000)
 def gull(t0,g,p):
     for i,(d,f) in enumerate(((.28,1500),(.2,1650),(.2,1600),(.2,1500))):x=T(d);put(t0+i*.27,(lambda ph:bp((ph%1)*2-1,1200,3600))(np.cumsum(f*(1+.18*np.sin(np.pi*x/d)))/SR)*hold(x,.03,.08),g,p)
@@ -140,6 +142,10 @@ for i in range(3):tick(86.95+i*.11,.06,2700)
 put(87.35,whoosh(.4,120,1000,.7),.20);creak(87.3,.45,60,.09);put(87.75,iron(230,.9),.13);put(87.75,boom(.4,90,40),.2)
 put(88.17,bell(1568,.6),.06);[tick(88.42+i*.045,.05,1800+i*90) for i in range(7)]
 put(88.75,boom(.9,150,36),.50);[put(88.75+i*.03,bell(f,1.2),.09,(i-1.5)/3) for i,f in enumerate((659,784,988,1319))];x=T(.35);put(89.3,(bp((np.cumsum(620+380*x/.35)/SR%1)*2-1,700,1500))*hold(x,.02,.1),.05)
+# ---- like and subscribe
+put(89.98,whoosh(.22,400,2600,.6),.10);pop(90.16,.13,.8);[put(90.17+i*.04,bell(f,.9),.075,(i-.5)*.6) for i,f in enumerate((784,1175))]
+put(90.86,whoosh(.26,250,1900,.7),.14);pop(91.10,.14,.6);put(91.10,boom(.6,130,40),.30);[put(91.11+i*.045,bell(f,1.2),.085,(i-1)/2) for i,f in enumerate((659,988,1319))]
+put(91.15,crowd(1.1,1.25,5),.09);put(91.62,bell(2093,.7),.06,.3);put(91.72,bell(2093,.6),.045,.3)
 L=L[:N]
 # the voice always wins
 V=np.zeros(N);n=min(N,len(v));V[:n]=v[:n];V/=np.abs(V).max();e=lp(np.abs(V),6);e=np.clip(e/(.22*e.max()),0,1);L*=(1-.42*e)[:,None]

@@ -37,7 +37,8 @@ L=[("In this town, everybody has a number over their head.",.30,1.10),
 ("Now Brock brings me lunch.",.50,1.08),
 ("And nothing can hurt me.",.45,1.04),
 ("Except that crab.",.95,1.0),
-("Wait a second.",.45,1.0),("The crab is a one!",1.7,1.0)]
+("Wait a second.",.45,1.0),("The crab is a one!",1.7,1.0),
+("Like and subscribe!",0,1.02)]# the last line is said after the story, at END
 d=glob.glob(W+'/m2/*/')[0];sm=so.OfflineTtsSupertonicModelConfig(d+'duration_predictor.int8.onnx',d+'text_encoder.int8.onnx',d+'vector_estimator.int8.onnx',d+'vocoder.int8.onnx',d+'tts.json',d+'unicode_indexer.bin',d+'voice.bin')
 norm=lambda s:re.sub(r'[^a-z0-9 ]','',s.lower().replace('-',' ')).split()
 NUM={'thirty':'30','ninety':'90','zero':'0','one':'1','nine':'9'}
@@ -75,13 +76,14 @@ if part>=0:
         print(i,'%.2f range %.1f pitch %.0f %.2fs'%(best[1],best[2],best[7],len(best[3])/44100),best[4],flush=True)
 else:
     # put the takes in a row, clean them up, and share out the words
-    D=90.0;up=1.07;TK=[np.load(W+f'/takes/{i}.npy') for i in range(len(L))];J=[json.load(open(W+f'/takes/{i}.json')) for i in range(len(L))]
-    sr=44100;n0=int(sr*.12);dur=sum(len(x) for x in TK)/sr;gaps=[g for _,g,_ in L];fixed={i for i,g in enumerate(gaps) if g>=1.6}
+    D=90.0;END=90.03;ALL=92.4;up=1.07;TK=[np.load(W+f'/takes/{i}.npy') for i in range(len(L))];J=[json.load(open(W+f'/takes/{i}.json')) for i in range(len(L))];last=len(L)-1
+    sr=44100;n0=int(sr*.12);dur=sum(len(x) for x in TK[:last])/sr;gaps=[g for _,g,_ in L[:last]]+[0];fixed={i for i,g in enumerate(gaps) if g>=1.6}
     # speak a touch quicker or slower with the pitch kept, so the film is exactly 90 seconds
     from subprocess import run
     st=float(sys.argv[5]) if len(sys.argv)>5 else 1.0;out=[np.zeros(n0)];lines=[];words=[]
     left=D-.12-dur/st;fx=sum(gaps[i] for i in fixed);k=(left-fx)/(sum(gaps)-fx);print('talking %.1fs, pauses x%.2f'%(dur/st,k))
     for i,(txt,gap,_) in enumerate(L):
+        if i==last:z=np.concatenate(out);n=int(END*sr);out=[np.pad(z,(0,max(0,n-len(z))))[:n]]
         x=TK[i];x=x*(.11/np.sqrt((x[np.abs(x)>.02]**2).mean()))
         sf.write(W+'/takes/a.wav',x,sr);run(['ffmpeg','-v','error','-y','-i',W+'/takes/a.wav','-af',f'asetrate={sr*up:.0f},aresample={sr},atempo={st/up:.5f}',W+'/takes/b.wav'],check=True);y,_=sf.read(W+'/takes/b.wav')
         t=sum(map(len,out))/sr;ws=re.sub(r'forty-one','forty-one',txt).split();N=len(ws)
@@ -107,8 +109,8 @@ else:
         for z in range(N):
             e=st_[z+1] if z<N-1 else L_-.03;words.append(dict(w=re.sub(r'[,.!?]+$','',ws[z]),s=round(t+st_[z],3),e=round(t+e,3),l=i))
         lines.append(dict(t=txt,s=round(t,3),e=round(t+L_,3)));out+=[y,np.zeros(int(sr*(gap if i in fixed else gap*k)))]
-    x=np.concatenate(out);x=np.pad(x,(0,max(0,int(D*sr)-len(x))))[:int(D*sr)]
+    x=np.concatenate(out);x=np.pad(x,(0,max(0,int(ALL*sr)-len(x))))[:int(ALL*sr)]
     # warmth, clearness, and an even level
     x=sosfiltfilt(butter(2,85,'high',fs=sr,output='sos'),x);pr=sosfilt(butter(1,[2600,6500],'band',fs=sr,output='sos'),x);air=sosfilt(butter(1,8500,'high',fs=sr,output='sos'),x);lo=sosfilt(butter(1,[130,260],'band',fs=sr,output='sos'),x);x=x+.38*pr+.45*air+.12*lo
     e=np.sqrt(sosfilt(butter(1,12,'low',fs=sr,output='sos'),x**2).clip(1e-9));th=.09;g=np.where(e>th,(th/e)**.45,1.);g=sosfiltfilt(butter(1,20,'low',fs=sr,output='sos'),g);x=x*g;x=np.tanh(x*1.6/np.percentile(np.abs(x),99.8))*.85
-    sf.write(P+'/audio/voice.wav',x,sr);json.dump(dict(dur=D,lines=lines,words=words),open(P+'/audio/words.json','w'));[print(i,l['s'],l['e'],l['t']) for i,l in enumerate(lines)]
+    sf.write(P+'/audio/voice.wav',x,sr);json.dump(dict(dur=ALL,lines=lines,words=words),open(P+'/audio/words.json','w'));[print(i,l['s'],l['e'],l['t']) for i,l in enumerate(lines)]
