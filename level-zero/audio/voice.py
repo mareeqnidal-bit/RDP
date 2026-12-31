@@ -76,7 +76,7 @@ if part>=0:
         print(i,'%.2f range %.1f pitch %.0f %.2fs'%(best[1],best[2],best[7],len(best[3])/44100),best[4],flush=True)
 else:
     # put the takes in a row, clean them up, and share out the words
-    D=90.0;END=90.03;ALL=92.4;up=1.07;TK=[np.load(W+f'/takes/{i}.npy') for i in range(len(L))];J=[json.load(open(W+f'/takes/{i}.json')) for i in range(len(L))];last=len(L)-1
+    D=90.0;END=90.03;ALL=92.4;up=1.20;TK=[np.load(W+f'/takes/{i}.npy') for i in range(len(L))];J=[json.load(open(W+f'/takes/{i}.json')) for i in range(len(L))];last=len(L)-1;KEEP=json.load(open(P+'/audio/words.json'))['lines'] if 'keep' in sys.argv else None# keep: new sound, same seconds, so the pictures still fit
     sr=44100;n0=int(sr*.12);dur=sum(len(x) for x in TK[:last])/sr;gaps=[g for _,g,_ in L[:last]]+[0];fixed={i for i,g in enumerate(gaps) if g>=1.6}
     # speak a touch quicker or slower with the pitch kept, so the film is exactly 90 seconds
     from subprocess import run
@@ -84,6 +84,7 @@ else:
     left=D-.12-dur/st;fx=sum(gaps[i] for i in fixed);k=(left-fx)/(sum(gaps)-fx);print('talking %.1fs, pauses x%.2f'%(dur/st,k))
     for i,(txt,gap,_) in enumerate(L):
         if i==last:z=np.concatenate(out);n=int(END*sr);out=[np.pad(z,(0,max(0,n-len(z))))[:n]]
+        if KEEP:z=np.concatenate(out);n=int(round(KEEP[i]['s']*sr));out=[np.pad(z,(0,max(0,n-len(z))))[:n]]
         x=TK[i];x=x*(.11/np.sqrt((x[np.abs(x)>.02]**2).mean()))
         sf.write(W+'/takes/a.wav',x,sr);run(['ffmpeg','-v','error','-y','-i',W+'/takes/a.wav','-af',f'asetrate={sr*up:.0f},aresample={sr},atempo={st/up:.5f}',W+'/takes/b.wav'],check=True);y,_=sf.read(W+'/takes/b.wav')
         t=sum(map(len,out))/sr;ws=re.sub(r'forty-one','forty-one',txt).split();N=len(ws)
@@ -113,4 +114,4 @@ else:
     # warmth, clearness, and an even level
     x=sosfiltfilt(butter(2,85,'high',fs=sr,output='sos'),x);pr=sosfilt(butter(1,[2600,6500],'band',fs=sr,output='sos'),x);air=sosfilt(butter(1,8500,'high',fs=sr,output='sos'),x);lo=sosfilt(butter(1,[130,260],'band',fs=sr,output='sos'),x);x=x+.38*pr+.45*air+.12*lo
     e=np.sqrt(sosfilt(butter(1,12,'low',fs=sr,output='sos'),x**2).clip(1e-9));th=.09;g=np.where(e>th,(th/e)**.45,1.);g=sosfiltfilt(butter(1,20,'low',fs=sr,output='sos'),g);x=x*g;x=np.tanh(x*1.6/np.percentile(np.abs(x),99.8))*.85
-    sf.write(P+'/audio/voice.wav',x,sr);json.dump(dict(dur=ALL,lines=lines,words=words),open(P+'/audio/words.json','w'));[print(i,l['s'],l['e'],l['t']) for i,l in enumerate(lines)]
+    sf.write(P+'/audio/voice.wav',x,sr);KEEP or json.dump(dict(dur=ALL,lines=lines,words=words),open(P+'/audio/words.json','w'));[print(i,l['s'],l['e'],l['t']) for i,l in enumerate(lines)]
