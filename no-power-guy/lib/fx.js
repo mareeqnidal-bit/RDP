@@ -1,6 +1,6 @@
 import {THREE,clamp,lerp,ss,hash,h2,rng,fbm,mk,canvasTex,tex,mtx,prep,rbox,tint,surface,mergeGeometries} from './core.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-let noiseT;const noise=()=>noiseT||(noiseT=(()=>{const N=512,c=mk(N),x=c.getContext('2d'),im=x.createImageData(N,N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=(j*N+i)*4;im.data[k]=fbm(i/N,j/N,6,5,3)*255;im.data[k+1]=fbm(i/N,j/N,14,4,8)*255;im.data[k+2]=fbm(i/N,j/N,4,6,21)*255;im.data[k+3]=255;}x.putImageData(im,0,0);return canvasTex(c,false);})());
+let noiseT;export const noise=()=>noiseT||(noiseT=(()=>{const N=512,c=mk(N),x=c.getContext('2d'),im=x.createImageData(N,N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=(j*N+i)*4;im.data[k]=fbm(i/N,j/N,6,5,3)*255;im.data[k+1]=fbm(i/N,j/N,14,4,8)*255;im.data[k+2]=fbm(i/N,j/N,4,6,21)*255;im.data[k+3]=255;}x.putImageData(im,0,0);return canvasTex(c,false);})());
 
 export function sky(scene){const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{n:{value:noise()},top:{value:new THREE.Color()},hor:{value:new THREE.Color()},cl:{value:new THREE.Color()},sd:{value:V(0,1,0)},sc:{value:new THREE.Color()},t:{value:0},ho:{value:V(0,0,1)},hc:{value:new THREE.Color()},hk:{value:0}},
  vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position*900.,1.);}',
