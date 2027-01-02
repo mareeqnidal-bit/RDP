@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Level Zero</title>
+<style>html,body{margin:0;height:100%;background:#120c18;overflow:hidden}body{display:grid;place-items:center}canvas{max-height:100vh;max-width:100vw;display:block}button{position:fixed;inset:0;margin:auto;width:112px;height:112px;border:0;border-radius:56px;background:#ffc12e;color:#1a1026;font-size:44px;cursor:pointer}</style>
+<script type="importmap">{"imports":{"three":"/no-power-guy/vendor/three.module.js"}}</script></head><body><button hidden aria-label="Play">▶</button>
+<script type="module">
+import {makeFilm} from './lib/film.js';
+const w=await(await fetch('audio/words.json')).json();const film=await makeFilm(w.words,w.dur);window.film=film;document.body.append(film.canvas);
+if(!new URLSearchParams(location.search).has('shoot')){film.draw(1.0);const b=document.querySelector('button');b.hidden=false;const a=new Audio('audio/mix.wav');b.onclick=()=>{b.hidden=true;a.currentTime=0;a.play();const f=()=>{film.draw(a.currentTime,{scale:1,fast:1});if(a.ended){b.hidden=false;return;}requestAnimationFrame(f);};f();};}
+window.ready=true;
+</script></body></html>

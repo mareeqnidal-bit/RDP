@@ -1,0 +1,9 @@
+- Captions sit at about y 1450 of 1920. Keep faces and numbers above 1350.
+- Number plates need room at the top. Pull the camera back (`pull` in a shot) before moving people.
+- Sparks near the camera cover faces. Keep them under .02 in size and spread them wide.
+- A fist reads as a fist only from the side with the knuckles toward the person. A flick needs the palm down and one finger opening.
+- Anything a shot turns or moves must be put back in `reset`, or pictures differ between render processes.
+- People who run past the camera must go around it, or the lens ends up inside them.
+- A dark giant at night needs light stone, a rim light and glowing eyes.
+- Voice: Supertonic 2, stock voice 5, seven takes a line, best one picked by word accuracy and pitch range. See `audio/voice.py`.
+- Check the final mix with speech recognition in pieces of about 23 seconds.

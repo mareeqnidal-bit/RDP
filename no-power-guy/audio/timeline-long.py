@@ -1,0 +1,52 @@
+# where every shot of the 1:30 film starts and ends, from the spoken words. old shots keep their own clock through "map"
+import json
+j=json.load(open('audio/words-long.json'));L=j['lines'];W=j['words']
+def ws(l,i=0):return [w for w in W if w['l']==l][i]['s']
+def S(l):return L[l]['s']-.1
+D=90.0;o=[]
+def old(n,s,m):o.append(dict(frm=n,s=s,map=m))
+def new(n,s,**k):o.append(dict(new=n,s=s,k=k))
+old('birthday',0,[[0,0],[ws(0,-1),2.17],[S(1),2.64]])
+for n,l,a,b in [('six stones',1,2.66,3.46),('fire',2,3.48,4.15),('ice',3,4.15,4.82),('lightning',4,4.82,5.52),('flying',5,5.52,6.2),('strength',6,6.2,6.96),('plants',7,6.96,7.96)]:old(n,S(l),[[S(l),a],[S(l+1),b]])
+new('touch',S(8),touch=ws(8,1),lit=ws(8,-2))
+old('my cake',S(9),[[S(9),8.0],[ws(9,2)+.15,8.62],[S(10),9.1]])
+new('every stone',S(10))
+old('nothing',S(11),[[S(11),9.12],[ws(11,-1),9.7],[S(12),10.7]])
+old('laughing',S(12),[[S(12),10.72],[S(13),12.7]])
+old('no power cake',S(13),[[S(13),12.72],[S(14),14.44]])
+new('try',S(14))
+new('chili',S(15),hot=ws(15,-1),hic=ws(16,-1))
+new('jump',S(17),leap=ws(17,1),fall=S(18))
+new('buried',S(18))
+new('cart',S(19),roll=ws(20,1),hit=ws(20,-1))
+new('louder',S(21))
+new('sit',S(22))
+new('blank',S(24))
+new('asked',S(25))
+old('then',S(26),[[S(26),14.48],[ws(26,-1),14.95],[S(27),15.76]])
+new('coming',S(27))
+old('the size of the world',S(28),[[S(28),15.8],[S(29),17.72]])
+old('fire fails',S(29),[[S(29),17.76],[S(30),18.94]])
+old('ice fails',S(30),[[S(30),18.97],[S(31),20.08]])
+new('bounce',S(31),hit=ws(31,2))
+new('cried',S(32))
+new('ran',S(33))
+new('warm',S(34))
+new('walk',S(35))
+u=ws(36,-1);h=L[36]['e']+.12
+old('hand up',S(36),[[S(36),22.0],[u+.08,22.72],[h,23.15]])
+old('quiet',h,[[h,23.18],[S(37),24.92]])
+b=L[37]['e']+1.15
+old('it stopped',S(37),[[S(37),24.94],[b,26.6],[S(38),26.6+max(.68,(S(38)-b)*.62)]])
+old('gold rain',S(38),[[S(38),27.45],[S(39),28.28]])
+new('silent',S(39))
+new('behind',S(40),lit=ws(40,-2))
+old('never six',S(41),[[S(41),28.32],[S(42),29.66]])
+old('seven',S(42),[[S(42),30.16],[S(43),31.1]])
+old('strongest',S(43),[[S(43),31.14],[S(44),33.0]])
+new('lifted',S(44))
+new('still on it',S(45))
+old('fixed the cake',S(46),[[S(46),33.75],[ws(46,-1)+.28,34.55],[ws(46,-1)+1.0,35.27],[D,35.27+D-ws(46,-1)-1.0]])
+for a,b in zip(o,o[1:]+[dict(s=D)]):a['e']=b['s']
+json.dump(dict(dur=D,shots=o),open('audio/timeline-long.json','w'),indent=0)
+for x in o:print('%6.2f %5.2f %s'%(x['s'],x['e']-x['s'],x.get('frm')or'NEW '+x['new']+' '+str(x['k'])))

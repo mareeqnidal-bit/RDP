@@ -1,0 +1,3 @@
+- Everybody has a number over their head. It is how strong they are.
+- Colours: 0 is white, green from 1, blue from 20, violet from 50, red from 85, deep red at 999, gold from 1000.
+- The numbers only go up to 999. Then they start over.

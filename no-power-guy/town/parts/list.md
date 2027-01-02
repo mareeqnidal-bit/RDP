@@ -1,0 +1,6 @@
+- `lib/people.js`: blocky people, faces, hair, clothes, arm reach, walk
+- `lib/place.js`: the town, stones, cake, salt cart
+- `lib/fx.js`: fire, ice, lightning, vines, meteor, gold rain
+- `lib/core.js`: surfaces drawn as height first
+- `audio/mix.py`: every sound, made from noise and tones
+- `shoot.mjs`: takes pictures and frames of the film
